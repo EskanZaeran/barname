@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>برنامه‌ریز</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--b1:#2563eb;--b2:#38bdf8;--ink:#0f2547;--mut:#6b82a8;--bg:#eef6ff;--card:rgba(255,255,255,.78);--line:#dbe8fb;--red:#e5484d}
+*{box-sizing:border-box;margin:0}
+html,body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:var(--bg);min-height:100%}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.55;animation:fl 14s ease-in-out infinite alternate}
+body::before{width:420px;height:420px;background:#93c5fd;top:-120px;right:-80px}
+body::after{width:380px;height:380px;background:#a5f3fc;bottom:-100px;left:-80px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(40px,60px) scale(1.15)}}
+#app{max-width:860px;margin:0 auto;padding:22px 16px 130px}
+h1{font-size:26px;font-weight:800;background:linear-gradient(90deg,var(--b1),var(--b2));-webkit-background-clip:text;color:transparent;margin-bottom:4px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:16px}
+.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:20px;box-shadow:0 8px 30px rgba(37,99,235,.08);padding:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;transition:.25s}
+.chip.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(37,99,235,.3);transform:translateY(-1px)}
+.quick{display:flex;gap:8px;margin-bottom:14px}
+input,select,textarea{font:inherit;color:var(--ink);border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;width:100%;outline:0;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--b2);box-shadow:0 0 0 4px rgba(56,189,248,.2)}
+.btn{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));cursor:pointer;white-space:nowrap;transition:.2s;box-shadow:0 6px 16px rgba(37,99,235,.28)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}
+.btn.ghost{background:#fff;color:var(--b1);box-shadow:none;border:1.5px solid var(--line)}
+.btn.danger{background:#fff;color:var(--red);box-shadow:none;border:1.5px solid #fbd0d2;margin-left:auto}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:16px;background:#fff;border:1px solid var(--line);cursor:pointer;animation:up .35s both;animation-delay:calc(var(--i)*35ms);transition:.2s}
+.item:hover{border-color:var(--b2);transform:translateX(-3px)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--b2);flex:none;display:grid;place-items:center;color:#fff;font-size:13px;transition:.25s;cursor:pointer}
+.ck.d{background:linear-gradient(135deg,var(--b1),var(--b2));border-color:transparent}
+.ck:hover{transform:scale(1.15)}
+.tt{flex:1;min-width:0}.tt b{font-weight:600;font-size:15px;display:block}.tt small{color:var(--mut);font-size:12px}
+.done b{text-decoration:line-through;color:var(--mut)}
+.od{color:var(--red)!important}
+.star{font-size:20px;cursor:pointer;color:#c4d3ea;transition:.2s;user-select:none}.star.on{color:#f5b301;transform:scale(1.15)}
+.empty{text-align:center;color:var(--mut);padding:40px 0;font-size:14px}
+h3{font-size:16px;margin:14px 0 8px}
+/* nav */
+nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;background:rgba(255,255,255,.85);backdrop-filter:blur(18px);border:1px solid #fff;border-radius:99px;padding:6px;box-shadow:0 14px 40px rgba(37,99,235,.25);z-index:5}
+nav button{position:relative;z-index:1;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mut);padding:10px 22px;border-radius:99px;cursor:pointer;transition:color .3s;display:flex;gap:6px;align-items:center}
+nav button.on{color:#fff}
+#ind{position:absolute;top:6px;bottom:6px;border-radius:99px;background:linear-gradient(135deg,var(--b1),var(--b2));transition:left .45s cubic-bezier(.5,1.5,.5,1),width .45s;box-shadow:0 6px 16px rgba(37,99,235,.4)}
+/* modal */
+#ov{position:fixed;inset:0;background:rgba(15,37,71,.35);backdrop-filter:blur(4px);display:grid;place-items:end center;opacity:0;pointer-events:none;transition:.3s;z-index:10}
+#ov.on{opacity:1;pointer-events:auto}
+.sheet{background:#fff;width:min(520px,100%);border-radius:26px 26px 0 0;padding:20px;max-height:90vh;overflow:auto;transform:translateY(60px);transition:.35s cubic-bezier(.3,1.3,.5,1)}
+#ov.on .sheet{transform:none}
+.sheet>*{margin-bottom:10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:12px;color:var(--mut);display:block}label input,label select{margin-top:4px;color:var(--ink);font-size:14px}
+.row{display:flex;gap:8px;align-items:center}.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}.chk input{width:auto}
+.days{display:flex;gap:6px;flex-wrap:wrap}.days label{display:flex;gap:4px;align-items:center;background:#f2f7ff;border-radius:10px;padding:6px 10px;color:var(--ink);font-size:13px}.days input{width:auto;margin:0}
+#toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-80px);background:var(--ink);color:#fff;padding:8px 18px;border-radius:99px;font-size:13px;transition:.4s;z-index:20}#toast.on{transform:translate(-50%,0)}
+/* schedule */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+.pill{flex:1;min-width:64px;text-align:center;padding:8px 4px 10px;border-radius:16px;background:#fff;border:1px solid var(--line);cursor:pointer;font-size:12px;transition:.25s}
+.pill b{display:block;font-size:18px}.pill.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;transform:translateY(-3px);box-shadow:0 8px 18px rgba(37,99,235,.3)}
+.pill em{display:block;height:4px;border-radius:9px;background:#dbe8fb;margin:6px 8px 0;overflow:hidden}.pill em i{display:block;height:100%;background:var(--b1);transition:width .6s}.pill.on em{background:rgba(255,255,255,.35)}.pill.on em i{background:#fff}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.sum>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}.sum b{display:block;font-size:15px;color:var(--b1)}.sum small{font-size:11px;color:var(--mut)}.sum .fr b{color:#0891b2}
+.seg{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#d6ebff;margin-bottom:12px}.seg i{display:block;transition:width .6s}
+.cd{display:flex;background:#fff;border:1px solid var(--line);border-radius:20px;margin-bottom:10px;overflow:hidden;animation:up .35s both;animation-delay:calc(var(--i,0)*40ms);box-shadow:0 6px 18px rgba(37,99,235,.07);transition:transform .2s}
+.cd:hover{transform:translateY(-2px)}
+.tm{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;background:#f1f7ff;color:var(--b1);padding:8px 0}.tm small{font-weight:400;color:var(--mut);font-size:12px}
+.bd{flex:1;padding:12px 14px;min-width:0}.bd b{display:block;font-size:15px;font-weight:600}.bd small{color:var(--mut);font-size:12px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.acts button{border:1px solid var(--line);background:#f7faff;border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink);transition:.2s}.acts button:hover{background:var(--b1);color:#fff;border-color:var(--b1)}
+.fx{border-right:5px solid var(--c)}.fx .tm{background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c)}
+.tk{box-shadow:0 10px 26px rgba(37,99,235,.2)}.tk .tm{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff}.tk .tm small{color:#e6f3ff}
+.gp{border:2px dashed #9cc7f7;background:repeating-linear-gradient(135deg,#f6faff,#f6faff 10px,#ecf5ff 10px,#ecf5ff 20px);cursor:pointer}.gp .tm{background:transparent;color:#2b7bd8}.gp .bd b{color:#2b7bd8}.gp:hover{border-color:var(--b1)}
+.off{opacity:.55}.off .bd b{text-decoration:line-through}
+[data-dg]{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.93;transform:rotate(-2deg) scale(1.03);box-shadow:0 22px 50px rgba(37,99,235,.4);margin:0;animation:none!important}
+.dsrc{opacity:.3}
+.gp.drop{border-color:var(--b1);background:#d6ebff;transform:scale(1.02)}.gp.nodrop{border-color:var(--red);opacity:.6}
+.pill.drop{outline:3px solid var(--b2);transform:translateY(-4px) scale(1.06)}.pill.nodrop{outline:3px solid var(--red)}
+.tray{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+.dgc{flex:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,.08)}.dgc small{display:block;color:var(--mut);font-size:11px;font-weight:400}
+.grip{color:#9fb6dc;font-style:normal;margin-left:4px}
+/* report */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.st{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}.st b{font-size:24px;color:var(--b1);display:block}.st small{color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin:8px 0}
+.bar{flex:1;background:linear-gradient(180deg,var(--b2),var(--b1));border-radius:6px 6px 0 0;min-height:3px;transform-origin:bottom;animation:gr .7s both}
+@keyframes gr{from{transform:scaleY(0)}}
+.hb{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.hb i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--b1),var(--b2));animation:gw .8s both}
+@keyframes gw{from{width:0!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"></div>
+<nav><div id="ind"></div>
+<button data-t="tasks">✅ تسک‌ها</button><button data-t="plan">🗓️ برنامه</button><button data-t="rep">📊 گزارش</button></nav>
+<div id="ov"><div id="mb" style="display:contents"></div></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fa=(d,o)=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',o).format(d),nf=n=>Number(n).toLocaleString('fa-IR');
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const tm=s=>{const[h,m]=s.split(':').map(Number);return h*60+m},ft=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+const REP={none:'بدون تکرار',daily:'روزانه',weekly:'هفتگی',monthly:'ماهانه',yearly:'سالانه'};
+const WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'],ORD=[6,0,1,2,3,4,5];
+const COL=['#2563eb','#0ea5e9','#6366f1','#14b8a6','#8b5cf6','#f59e0b','#ec4899'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+let S={tasks:[],blocks:[],lists:[{id:'l1',name:'شخصی'},{id:'l2',name:'کار و درس'}],log:[],settings:{ds:'07:00',de:'23:00',buf:'10'},pins:{},exc:{},skip:{},off:{}},tab='tasks',flt='all',sel=0,rng=7;
+const GS=window.google&&google.script&&google.script.run;
+const api={load(cb){if(GS)google.script.run.withSuccessHandler(cb).withFailureHandler(()=>cb(null)).getAll();else{let d=null;try{d=JSON.parse(localStorage.getItem('planner'))}catch(e){}cb(d)}},
+save(d){if(GS)google.script.run.withSuccessHandler(()=>toast('ذخیره شد ✓')).withFailureHandler(()=>toast('خطا در ذخیره')).saveAll(JSON.stringify(d));else{try{localStorage.setItem('planner',JSON.stringify(d))}catch(e){}toast('ذخیره شد ✓')}}};
+let tmr;const save=()=>{clearTimeout(tmr);tmr=setTimeout(()=>api.save(Object.assign({},S,{settings:Object.assign({},S.settings,{pins:JSON.stringify(S.pins),ex:JSON.stringify({e:S.exc,k:S.skip,o:S.off})})})),500)};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1400)}
+function modal(h,ok,del,dl,ol){$('#mb').innerHTML=`<div class="sheet">${h}<div class="row">${del?'<button class="btn danger" id="md">'+(dl||'حذف')+'</button>':''}<button class="btn ghost" id="mc" style="margin-right:auto">انصراف</button><button class="btn" id="mo">${ol||'ذخیره'}</button></div></div>`;$('#ov').classList.add('on');
+ $('#mc').onclick=closeM;$('#mo').onclick=()=>{if(ok()!==false){closeM();save();render()}};if(del)$('#md').onclick=()=>{del();closeM();save();render()};const f=$('#f1');f&&setTimeout(()=>f.focus(),250)}
+const closeM=()=>$('#ov').classList.remove('on');$('#ov').onclick=e=>{if(e.target.id=='ov')closeM()};
+/* ---------- tasks ---------- */
+function nextDue(t){const d=parse(t.due||iso(new Date()));if(t.rep=='daily')d.setDate(d.getDate()+1);else if(t.rep=='weekly')d.setDate(d.getDate()+7);else if(t.rep=='monthly')d.setMonth(d.getMonth()+1);else if(t.rep=='yearly')d.setFullYear(d.getFullYear()+1);return iso(d)}
+const lname=id=>(S.lists.find(l=>l.id==id)||{name:'—'}).name;
+function row(t,i){const t0=iso(new Date()),od=t.due&&t.due<t0&&!t.done;
+ return `<div class="item ${t.done?'done':''}" style="--i:${i}" data-id="${t.id}"><div class="ck ${t.done?'d':''}" data-a="chk">${t.done?'✓':''}</div><div class="tt" data-a="edit"><b>${esc(t.title)}</b><small class="${od?'od':''}">${t.due?'📅 '+fa(parse(t.due),{weekday:'short',month:'long',day:'numeric'}):'بدون سررسید'}${t.rep!='none'?' · 🔁 '+REP[t.rep]:''} · ${nf(t.dur)} دقیقه · ${esc(lname(t.list))}</small></div><div class="star ${t.imp?'on':''}" data-a="star">★</div></div>`}
+function vTasks(){const t0=iso(new Date());
+ const F=[['today','☀️ امروز'],['imp','⭐ مهم'],['plan','📅 برنامه‌ریزی‌شده'],['all','📋 همه'],...S.lists.map(l=>[l.id,l.name])];
+ let it=S.tasks.filter(t=>!t.done);
+ if(flt=='today')it=it.filter(t=>t.due&&t.due<=t0);else if(flt=='imp')it=it.filter(t=>t.imp);else if(flt=='plan')it=it.filter(t=>t.due);else if(flt!='all')it=it.filter(t=>t.list==flt);
+ it.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
+ const dn=S.tasks.filter(t=>t.done).slice(-8).reverse();
+ return `<h1>تسک‌ها</h1><div class="sub">${fa(new Date(),{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+ <div class="chips">${F.map(f=>`<button class="chip ${flt==f[0]?'on':''}" data-f="${f[0]}">${esc(f[1])}</button>`).join('')}<button class="chip" data-a="nl">＋ لیست جدید</button></div>
+ <div class="quick"><input id="qa" placeholder="یک تسک سریع اضافه کن و Enter بزن…"><button class="btn" data-a="new">تسک کامل</button></div>
+ ${it.length?it.map(row).join(''):'<div class="empty">🌤️ اینجا خالیه؛ اولین تسکت رو اضافه کن</div>'}
+ ${dn.length?'<h3>انجام‌شده‌ها</h3>'+dn.map(row).join(''):''}`}
+function taskM(t){const n=!t;t=t||{id:uid(),title:'',due:flt=='today'?iso(new Date()):'',rep:'none',dur:30,list:S.lists.some(l=>l.id==flt)?flt:S.lists[0].id,imp:flt=='imp'?1:0,notes:'',done:0};
+ modal(`<h3>${n?'تسک جدید':'ویرایش تسک'}</h3><input id="f1" placeholder="عنوان" value="${esc(t.title)}"><div class="g2"><label>سررسید<input type="date" id="f2" value="${t.due}"></label><label>تکرار<select id="f3">${Object.entries(REP).map(([k,v])=>`<option value="${k}" ${t.rep==k?'selected':''}>${v}</option>`).join('')}</select></label><label>مدت (دقیقه)<input type="number" id="f4" min="5" step="5" value="${t.dur}"></label><label>لیست<select id="f5">${S.lists.map(l=>`<option value="${l.id}" ${t.list==l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></label></div><label class="chk"><input type="checkbox" id="f6" ${t.imp?'checked':''}> ⭐ مهم</label><textarea id="f7" rows="2" placeholder="یادداشت">${esc(t.notes)}</textarea>`,
+ ()=>{const ti=$('#f1').value.trim();if(!ti){toast('عنوان لازم است');return false}Object.assign(t,{title:ti,due:$('#f2').value,rep:$('#f3').value,dur:+$('#f4').value||30,list:$('#f5').value,imp:$('#f6').checked?1:0,notes:$('#f7').value});if(n)S.tasks.push(t)},
+ !n&&(()=>{S.tasks=S.tasks.filter(x=>x.id!=t.id)}))}
+function toggle(t){if(!t.done){S.log.push({id:t.id,t:t.title,d:iso(new Date()),l:lname(t.list),m:t.dur});if(t.rep!='none')t.due=nextDue(t);else t.done=1;delete S.pins[t.id]}else{t.done=0;const i=S.log.map(x=>x.id).lastIndexOf(t.id);if(i>-1)S.log.splice(i,1)}}
+/* ---------- schedule ---------- */
+function busy(d){const w=d.getDay(),pd=addD(d,-1),p=pd.getDay(),di=iso(d),pi=iso(pd),r=[],X=(id,k)=>S.off[k]||(S.exc[id]||[]).includes(k)?1:0;S.blocks.forEach(b=>{const s=tm(b.start),e=tm(b.end);if(b.days.includes(w))r.push({s,e:e>s?e:1440,title:b.title,color:b.color,id:b.id,x:X(b.id,di),d:di});if(b.days.includes(p)&&e<=s&&e>0)r.push({s:0,e,title:b.title,color:b.color,id:b.id,x:X(b.id,pi),d:pi})});return r}
+const busyA=d=>busy(d).filter(b=>!b.x);
+function occs(){const t0=new Date();t0.setHours(0,0,0,0);const end=addD(t0,6),o=[];
+ S.tasks.filter(t=>!t.done).forEach(t=>{if(!t.due){o.push({t,due:iso(end)});return}let d=parse(t.due);if(d<t0){o.push({t,due:iso(t0)});if(t.rep=='none')return;while(d<t0)d=parse(nextDue({due:iso(d),rep:t.rep}))}
+ if(t.rep=='none'){if(d>=t0)o.push({t,due:t.due});return}for(let k=0;d<=end&&k<40;k++){o.push({t,due:iso(d)});d=parse(nextDue({due:iso(d),rep:t.rep}))}});
+ return o.sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:(b.t.imp-a.t.imp)||(b.t.dur-a.t.dur))}
+let full=0;
+const dur2=m=>{const h=Math.floor(m/60),r=m%60;return (h?nf(h)+' ساعت':'')+(h&&r?' و ':'')+(r?nf(r)+' دقیقه':'')};
+function plan(){const t0=new Date();t0.setHours(0,0,0,0);const P=[...Array(7)].map(()=>[]),un=[],rest=[],ds=tm(S.settings.ds),de=tm(S.settings.de),buf=+S.settings.buf||0,now=new Date().getHours()*60+new Date().getMinutes();
+ occs().forEach(o=>{const p=S.pins[o.t.id],i=p?Math.round((parse(p.d)-t0)/864e5):-1;if(i>=0&&i<7&&!P[i].some(x=>x.t.id==o.t.id))P[i].push({s:p.s,e:p.s+(o.t.dur||30),t:o.t,pin:1});else rest.push(o)});
+ rest.forEach(o=>{const last=Math.min(6,Math.max(0,Math.round((parse(o.due)-t0)/864e5))),dur=o.t.dur||30;let ok=0;
+  for(let i=0;i<=last&&!ok;i++){if((S.skip[o.t.id]||[]).includes(iso(addD(t0,i))))continue;const iv=busyA(addD(t0,i)).concat(P[i]).sort((a,b)=>a.s-b.s);let c=Math.max(ds,i==0?Math.ceil((now+5)/5)*5:0);
+   for(const b of iv){if(b.s-c>=dur+buf)break;c=Math.max(c,b.e+buf)}
+   if(c+dur<=de){P[i].push({s:c,e:c+dur,t:o.t});ok=1}}
+  if(!ok)un.push(o)});return{P,un}}
+function dayLay(i,P){const t0=new Date();t0.setHours(0,0,0,0);const ds=tm(S.settings.ds),de=tm(S.settings.de),n=new Date(),fx=busy(addD(t0,i)),tk=P[i],all=fx.filter(b=>!b.x).concat(tk).sort((a,b)=>a.s-b.s),gaps=[];
+ let c=i==0?Math.max(ds,Math.ceil((n.getHours()*60+n.getMinutes())/5)*5):ds;
+ for(const b of all){if(b.s-c>=15)gaps.push({s:c,e:Math.min(b.s,de)});c=Math.max(c,b.e)}if(de-c>=15)gaps.push({s:c,e:de});return{fx,tk,gaps}}
+function vPlan(){const t0=new Date();t0.setHours(0,0,0,0);const{P,un}=plan(),ds=tm(S.settings.ds),de=tm(S.settings.de),win=Math.max(60,de-ds),di=iso(addD(t0,sel)),ov=b=>Math.max(0,Math.min(b.e,de)-Math.max(b.s,ds));
+ const ld=i=>busyA(addD(t0,i)).reduce((a,b)=>a+ov(b),0)+P[i].reduce((a,p)=>a+ov(p),0);
+ const pills=[...Array(7)].map((_,i)=>{const x=addD(t0,i);return `<div class="pill ${sel==i?'on':''}" data-d="${i}">${i?WD[x.getDay()]:'امروز'}<b>${fa(x,{day:'numeric'})}</b><em><i style="width:${Math.min(100,ld(i)/win*100)}%"></i></em></div>`}).join('');
+ const L=dayLay(sel,P),free=L.gaps.reduce((a,g)=>a+g.e-g.s,0),tkm=L.tk.reduce((a,p)=>a+ov(p),0),fxm=L.fx.filter(b=>!b.x).reduce((a,b)=>a+ov(b),0);
+ const it=[...L.fx.filter(b=>ov(b)>0).map(o=>({k:'f',o})),...L.tk.map(o=>({k:'t',o})),...L.gaps.map(o=>({k:'g',o}))].sort((a,b)=>a.o.s-b.o.s||(a.k=='g')-(b.k=='g'));
+ const cards=it.map(({k,o},i)=>{const tmc=`<div class="tm">${ft(o.s)}<small>${ft(o.e%1440)}</small></div>`;
+  if(k=='f')return `<div class="cd fx ${o.x?'off':''}" style="--c:${o.color};--i:${i}">${tmc}<div class="bd"><b>${esc(o.title)}</b><small>${o.x?'لغو شده برای این روز':'زمان ثابت · '+dur2(o.e-o.s)}</small><div class="acts">${S.off[di]?'':`<button data-x="cb:${o.id}:${o.d}">${o.x?'↩ بازگردانی':'🚫 این روز نه'}</button>`}<button data-b="${o.id}">✏️ ویرایش</button></div></div></div>`;
+  if(k=='t')return `<div class="cd tk" data-dg="${o.t.id}" style="--i:${i}">${tmc}<div class="bd"><b><i class="grip">⠿</i>${o.pin?'🔒 ':''}${esc(o.t.title)}</b><small>${dur2(o.e-o.s)} · ${esc(lname(o.t.list))}</small><div class="acts"><button data-x="dn:${o.t.id}">✔ انجام شد</button><button data-p="${o.t.id}">🕒 تغییر زمان</button><button data-x="st:${o.t.id}:${di}">⏭ امروز نه</button></div></div></div>`;
+  return `<div class="cd gp" data-g="${o.s},${o.e}" style="--i:${i}">${tmc}<div class="bd"><b>＋ ${dur2(o.e-o.s)} جای خالی</b><small>بزن تا یک تسک بگذاری</small></div></div>`}).join('');
+ const onDay=new Set(P[sel].map(p=>p.t.id)),tray=S.tasks.filter(t=>!t.done&&!onDay.has(t.id)).slice(0,14),sk=S.tasks.filter(t=>!t.done&&(S.skip[t.id]||[]).includes(di));
+ return `<h1>برنامه</h1><div class="sub">${fa(addD(t0,sel),{weekday:'long',month:'long',day:'numeric'})}</div>
+ <div class="pills">${pills}</div>
+ <div class="sum"><div class="fr"><b>${dur2(free)||'۰'}</b><small>جای خالی</small></div><div><b>${nf(L.tk.length)}</b><small>تسک (${dur2(tkm)||'۰'})</small></div><div><b>${dur2(fxm)||'۰'}</b><small>زمان ثابت</small></div></div>
+ <div class="seg"><i style="width:${fxm/win*100}%;background:#a9bde0"></i><i style="width:${tkm/win*100}%;background:var(--b1)"></i></div>
+ <h3 style="margin-top:0">📥 صندوق تسک‌ها <small style="color:var(--mut);font-weight:400;font-size:12px">نگه دار و بکش روی جای خالی یا یک روز</small></h3><div class="tray">${tray.map(t=>`<div class="dgc" data-dg="${t.id}">${t.imp?'⭐ ':''}${esc(t.title)}<small>${dur2(t.dur)}</small></div>`).join('')||'<div class="sub">همه‌چیز چیده شده</div>'}</div>
+ <div class="row" style="margin-bottom:10px"><button class="chip" data-x="od:${di}">${S.off[di]?'↩ برگرداندن زمان‌های ثابت':'🏖️ تعطیلی: لغو همه زمان‌های ثابت این روز'}</button></div>
+ ${cards||'<div class="empty">برای این روز چیزی نیست</div>'}
+ ${sk.length?'<h3>ردشده برای امروز</h3>'+sk.map(t=>`<div class="cd off"><div class="bd"><b>${esc(t.title)}</b><div class="acts"><button data-x="ut:${t.id}:${di}">↩ بازگردانی</button></div></div></div>`).join(''):''}
+ <div class="card" style="margin-top:12px"><div class="g2" style="margin-bottom:10px"><label>شروع ساعات فعال<input type="time" value="${S.settings.ds}" onchange="S.settings.ds=this.value;save();render()"></label><label>پایان ساعات فعال<input type="time" value="${S.settings.de}" onchange="S.settings.de=this.value;save();render()"></label><label>فاصله بین کارها<select onchange="S.settings.buf=this.value;save();render()">${[0,5,10,15].map(v=>`<option value="${v}" ${(+S.settings.buf||0)==v?'selected':''}>${nf(v)} دقیقه</option>`).join('')}</select></label></div>
+ <div class="row" style="flex-wrap:wrap"><button class="btn" data-a="nb">＋ زمان ثابت (خواب، مدرسه، باشگاه…)</button>${S.blocks.map(b=>`<button class="chip" data-b="${b.id}" style="border-color:${b.color};color:${b.color}">${esc(b.title)} ${ft(tm(b.start))}</button>`).join('')}</div></div>
+ ${un.length?`<h3>⚠️ جای کافی پیدا نشد</h3>`+un.map(o=>`<div class="cd" data-dg="${o.t.id}"><div class="bd" data-id="${o.t.id}"><b>${esc(o.t.title)}</b><small>${dur2(o.t.dur)} · سررسید ${fa(parse(o.due),{month:'long',day:'numeric'})}</small></div></div>`).join(''):''}`}
+function xact(a){const[k,id,d]=a.split(':');
+ if(k=='cb'){const l=S.exc[id]=S.exc[id]||[],i=l.indexOf(d);i>-1?l.splice(i,1):l.push(d)}
+ else if(k=='st'){(S.skip[id]=S.skip[id]||[]).push(d);if(S.pins[id]&&S.pins[id].d==d)delete S.pins[id]}
+ else if(k=='ut')S.skip[id]=(S.skip[id]||[]).filter(x=>x!=d);
+ else if(k=='od'){S.off[id]?delete S.off[id]:S.off[id]=1}
+ else if(k=='dn')toggle(S.tasks.find(x=>x.id==id));
+ save();render()}
+function pick(id,d,s){S.pins[id]={d,s};closeM();save();render()}
+function done_(id){toggle(S.tasks.find(x=>x.id==id));closeM();save();render()}
+function gapM(i,s,e){const day=iso(addD(new Date(),i)),len=e-s,c=S.tasks.filter(t=>!t.done&&(t.dur||30)<=len).sort((a,b)=>(b.imp-a.imp)||((a.due||'9')<(b.due||'9')?-1:1));
+ modal(`<h3>جای خالی ${ft(s)}–${ft(e)} (${dur2(len)})</h3>${c.length?'<div class="sub">یکی را انتخاب کن تا همین‌جا قفل شود:</div>'+c.map(t=>`<div class="item" onclick="pick('${t.id}','${day}',${s})" style="animation:none"><div class="tt"><b>${t.imp?'⭐ ':''}${esc(t.title)}</b><small>${dur2(t.dur)}${t.due?' · سررسید '+fa(parse(t.due),{month:'short',day:'numeric'}):''}</small></div></div>`).join(''):'<div class="sub">تسکی که در این جا جا شود نداری؛ یکی بساز 👇</div>'}<div class="g2"><input id="f1" placeholder="تسک جدید برای همین زمان"><input id="f2" type="number" step="5" min="5" value="${Math.min(len,30)}"></div>`,
+ ()=>{const ti=$('#f1').value.trim();if(!ti)return false;const t={id:uid(),title:ti,due:day,rep:'none',dur:Math.min(+$('#f2').value||30,len),list:S.lists[0].id,imp:0,notes:'',done:0};S.tasks.push(t);S.pins[t.id]={d:day,s}},0,0,'افزودن و قفل')}
+function planM(id){const t=S.tasks.find(x=>x.id==id),{P}=plan(),t0=new Date();t0.setHours(0,0,0,0);let cur=null;P.forEach((a,i)=>a.forEach(p=>{if(p.t.id==id&&!cur)cur={i,s:p.s}}));cur=cur||{i:sel,s:tm(S.settings.ds)};
+ modal(`<h3>${esc(t.title)}</h3><div class="sub">${dur2(t.dur)} · ${S.pins[id]?'🔒 قفل‌شده روی زمان دلخواه':'خودکار چیده شده'}</div><div class="g2"><label>روز<select id="f2">${[...Array(7)].map((_,i)=>`<option value="${i}" ${i==cur.i?'selected':''}>${WD[addD(t0,i).getDay()]} ${fa(addD(t0,i),{day:'numeric',month:'short'})}</option>`).join('')}</select></label><label>ساعت شروع<input type="time" id="f3" value="${ft(cur.s)}"></label></div><div class="row"><button class="btn ghost" onclick="done_('${id}')">✔ انجام شد</button><button class="btn ghost" onclick="closeM();taskM(S.tasks.find(x=>x.id=='${id}'))">✏️ ویرایش</button></div>`,
+ ()=>{S.pins[id]={d:iso(addD(t0,+$('#f2').value)),s:tm($('#f3').value)}},S.pins[id]&&(()=>{delete S.pins[id]}),'🔓 خودکار',' 🔒 قفل روی این زمان')}
+function blockM(b){const n=!b;b=b||{id:uid(),title:'',days:[6,0,1,2,3],start:'08:00',end:'14:00',color:COL[S.blocks.length%7]};
+ modal(`<h3>${n?'زمان ثابت جدید':'ویرایش زمان ثابت'}</h3><input id="f1" placeholder="مثلاً مدرسه" value="${esc(b.title)}"><div class="days">${ORD.map(d=>`<label><input type="checkbox" value="${d}" ${b.days.includes(d)?'checked':''}>${WD[d]}</label>`).join('')}</div><div class="g2"><label>از ساعت<input type="time" id="f2" value="${b.start}"></label><label>تا ساعت<input type="time" id="f3" value="${b.end}"></label></div><div class="row">${COL.map(c=>`<label style="flex:1"><input type="radio" name="cl" value="${c}" ${b.color==c?'checked':''} style="accent-color:${c};height:22px"></label>`).join('')}</div><div class="sub">برای خواب که از شب تا صبح است، پایان را کوچک‌تر از شروع بگذار.</div>`,
+ ()=>{const ti=$('#f1').value.trim(),dy=[...document.querySelectorAll('.days input:checked')].map(x=>+x.value);if(!ti||!dy.length){toast('عنوان و روزها را مشخص کن');return false}Object.assign(b,{title:ti,days:dy,start:$('#f2').value,end:$('#f3').value,color:document.querySelector('[name=cl]:checked').value});if(n)S.blocks.push(b)},
+ !n&&(()=>{S.blocks=S.blocks.filter(x=>x.id!=b.id)}))}
+/* ---------- report ---------- */
+function vRep(){const t0=iso(new Date()),from=iso(addD(new Date(),-(rng-1))),L=S.log.filter(x=>x.d>=from&&x.d<=t0),mins=L.reduce((a,x)=>a+(+x.m||0),0),pend=S.tasks.filter(t=>!t.done),od=pend.filter(t=>t.due&&t.due<t0).length;
+ const days=[...Array(rng)].map((_,i)=>iso(addD(new Date(),i-rng+1))),cnt=days.map(d=>L.filter(x=>x.d==d).length),mx=Math.max(1,...cnt);
+ const bl={};L.forEach(x=>bl[x.l]=(bl[x.l]||0)+1);const bm=Math.max(1,...Object.values(bl));
+ return `<h1>گزارش</h1><div class="chips"><button class="chip ${rng==7?'on':''}" data-r="7">۷ روز اخیر</button><button class="chip ${rng==30?'on':''}" data-r="30">۳۰ روز اخیر</button></div>
+ <div class="row" style="margin-bottom:12px"><button class="btn" data-a="pdf">⬇️ PDF</button><button class="btn ghost" data-a="png">🖼️ تصویر</button></div>
+ <div class="card" id="rep" style="background:#fff"><h3 style="margin-top:0">گزارش عملکرد · ${fa(parse(from),{month:'long',day:'numeric'})} تا ${fa(parse(t0),{month:'long',day:'numeric'})}</h3>
+ <div class="stats"><div class="st"><b>${nf(L.length)}</b><small>تسک انجام‌شده</small></div><div class="st"><b>${nf(Math.round(mins/6)/10)}</b><small>ساعت کار</small></div><div class="st"><b>${nf(pend.length)}</b><small>در انتظار</small></div><div class="st"><b style="color:${od?'#e5484d':''}">${nf(od)}</b><small>عقب‌افتاده</small></div></div>
+ <h3>انجام‌شده در هر روز</h3><div class="bars">${cnt.map((c,i)=>`<div class="bar" title="${c}" style="height:${c/mx*100}%;animation-delay:${i*25}ms"></div>`).join('')}</div>
+ <h3>بر اساس لیست</h3>${Object.entries(bl).map(([k,v])=>`<div class="hb"><span style="width:90px">${esc(k)}</span><i style="width:${v/bm*60}%"></i><b>${nf(v)}</b></div>`).join('')||'<div class="empty">هنوز تسکی انجام نشده</div>'}
+ <h3>فهرست انجام‌شده‌ها</h3>${L.slice(-25).reverse().map(x=>`<div class="hb"><span>✓ ${esc(x.t)}</span><small style="margin-right:auto;color:var(--mut)">${fa(parse(x.d),{month:'short',day:'numeric'})}</small></div>`).join('')}</div>`}
+async function shot(){toast('در حال ساخت…');return html2canvas($('#rep'),{scale:2,backgroundColor:'#fff'})}
+async function expPng(){const c=await shot(),a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='report.png';a.click()}
+async function expPdf(){const c=await shot(),p=new jspdf.jsPDF('p','mm','a4'),w=210,h=c.height*w/c.width,img=c.toDataURL('image/png');for(let y=0;y<h;y+=297){if(y)p.addPage();p.addImage(img,'PNG',0,-y,w,h)}p.save('report.pdf')}
+/* ---------- drag & drop ---------- */
+let dg=null,noClick=0;
+function dropOn(id,t){const task=S.tasks.find(x=>x.id==id),dur=task.dur||30,t0=new Date();
+ if(t.dataset.g){const q=t.dataset.g.split(',').map(Number);if(q[1]-q[0]<dur){toast('این جای خالی جا ندارد');return}S.pins[id]={d:iso(addD(t0,sel)),s:q[0]}}
+ else{const i=+t.dataset.d;if(i==sel)return;const g=dayLay(i,plan().P).gaps.find(g=>g.e-g.s>=dur);if(!g){toast('آن روز جای خالی کافی ندارد');return}S.pins[id]={d:iso(addD(t0,i)),s:g.s};sel=i}
+ toast('جابه‌جا شد ✓');save();render()}
+function moveDg(){const g=dg.g;g.style.left=(dg.cx-dg.ox)+'px';g.style.top=(dg.cy-dg.oy)+'px';const el=document.elementFromPoint(dg.cx,dg.cy),t=el&&el.closest('.gp,.pill');
+ if(t!==dg.t){dg.t&&dg.t.classList.remove('drop','nodrop');dg.t=t;if(t){const k=S.tasks.find(x=>x.id==dg.id),q=(t.dataset.g||'0,9999').split(',').map(Number);t.classList.add(q[1]-q[0]>=(k.dur||30)?'drop':'nodrop')}}}
+function loop(){if(!dg||!dg.on)return;if(dg.cy<90)scrollBy(0,-14);else if(dg.cy>innerHeight-130)scrollBy(0,14);moveDg();requestAnimationFrame(loop)}
+function startDg(x,y){dg.on=1;dg.cx=x;dg.cy=y;const g=dg.el.cloneNode(true);g.className+=' ghost';g.style.width=dg.w+'px';g.removeAttribute('data-dg');document.body.appendChild(g);dg.g=g;dg.el.classList.add('dsrc');navigator.vibrate&&navigator.vibrate(15);moveDg();loop()}
+function upd(x,y){if(!dg)return;dg.cx=x;dg.cy=y;if(!dg.on){if(Math.hypot(x-dg.x,y-dg.y)>8){if(dg.touch){clearTimeout(dg.tm);dg=null}else startDg(x,y)}return}moveDg()}
+function endDg(){if(!dg)return;clearTimeout(dg.tm);const d=dg;dg=null;if(!d.on)return;noClick=Date.now()+350;d.g.remove();d.el.classList.remove('dsrc');d.t&&d.t.classList.remove('drop','nodrop');if(d.t)dropOn(d.id,d.t)}
+$('#app').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-dg]');if(!el||e.target.closest('button')||e.button>0)return;const r=el.getBoundingClientRect();
+ dg={el,id:el.dataset.dg,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,on:0,t:null,touch:e.pointerType!='mouse'};
+ if(dg.touch)dg.tm=setTimeout(()=>{if(dg&&!dg.on)startDg(dg.x,dg.y)},320)});
+addEventListener('pointermove',e=>upd(e.clientX,e.clientY));
+addEventListener('touchmove',e=>{if(dg&&dg.on){e.preventDefault();upd(e.touches[0].clientX,e.touches[0].clientY)}},{passive:false});
+addEventListener('pointerup',endDg);addEventListener('touchend',endDg);
+addEventListener('pointercancel',()=>{if(dg&&!dg.on){clearTimeout(dg.tm);dg=null}});
+addEventListener('contextmenu',e=>{if(e.target.closest('[data-dg]'))e.preventDefault()});
+/* ---------- wiring ---------- */
+function render(){$('#app').innerHTML=({tasks:vTasks,plan:vPlan,rep:vRep})[tab]();mv();if(tab=='plan')document.scrollingElement&&0}
+function mv(){const b=document.querySelector(`nav [data-t=${tab}]`);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));const i=$('#ind');i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();const n=tab=='plan'&&sel==0&&$('.now');n?n.scrollIntoView({block:'center',behavior:'smooth'}):scrollTo({top:0,behavior:'smooth'})});
+$('#app').addEventListener('click',e=>{if(Date.now()<noClick)return;const g=s=>e.target.closest(s),f=g('[data-f]'),r=g('[data-r]'),d=g('[data-d]'),bb=g('[data-b]'),a=g('[data-a]'),it=g('[data-id]');
+ if(f){flt=f.dataset.f;render()}else if(r){rng=+r.dataset.r;render()}else if(d){sel=+d.dataset.d;render()}
+ else if(g('[data-x]')){xact(g('[data-x]').dataset.x)}else if(bb){blockM(S.blocks.find(x=>x.id==bb.dataset.b))}else if(g('[data-p]')){planM(g('[data-p]').dataset.p)}else if(g('[data-g]')){const q=g('[data-g]').dataset.g.split(',').map(Number);gapM(sel,q[0],q[1])}
+ else if(a){const k=a.dataset.a,t=it&&S.tasks.find(x=>x.id==it.dataset.id);
+  if(k=='chk'){toggle(t);save();render()}else if(k=='star'){t.imp=t.imp?0:1;save();render()}else if(k=='edit')taskM(t);else if(k=='new')taskM();else if(k=='nb')blockM();else if(k=='full'){full=!full;render()}else if(k=='pdf')expPdf();else if(k=='png')expPng();
+  else if(k=='nl')modal('<h3>لیست جدید</h3><input id="f1" placeholder="نام لیست">',()=>{const v=$('#f1').value.trim();if(!v)return false;const l={id:uid(),name:v};S.lists.push(l);flt=l.id})}
+ else if(it&&tab=='plan'){taskM(S.tasks.find(x=>x.id==it.dataset.id))}});
+$('#app').addEventListener('keydown',e=>{if(e.target.id=='qa'&&e.key=='Enter'&&e.target.value.trim()){S.tasks.push({id:uid(),title:e.target.value.trim(),due:flt=='today'?iso(new Date()):'',rep:'none',dur:30,list:S.lists.some(l=>l.id==flt)?flt:S.lists[0].id,imp:flt=='imp'?1:0,notes:'',done:0});save();render();$('#qa').focus()}});
+addEventListener('resize',mv);
+api.load(d=>{if(d&&d.tasks)S=Object.assign(S,d);S.settings=Object.assign({ds:'07:00',de:'23:00',buf:'10'},S.settings);S.pins=S.pins||{};try{Object.assign(S.pins,JSON.parse(S.settings.pins||'{}'))}catch(e){}try{const x=JSON.parse(S.settings.ex||'{}');S.exc=x.e||{};S.skip=x.k||{};S.off=x.o||{}}catch(e){}delete S.settings.pins;delete S.settings.ex;if(!S.lists.length)S.lists=[{id:'l1',name:'شخصی'}];render()});render();
+</script></body></html>
